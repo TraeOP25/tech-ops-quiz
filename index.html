@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tech Ops Apprenticeship Quiz — Olympus Pines</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #f5f6f8;
+    --surface: #ffffff;
+    --border: #e2e4e9;
+    --border-strong: #c8ccd6;
+    --text: #1a1d23;
+    --text-muted: #5f6475;
+    --text-hint: #9399a8;
+    --blue: #185FA5;
+    --blue-light: #e6f1fb;
+    --blue-dark: #0C447C;
+    --green: #27500A;
+    --green-light: #EAF3DE;
+    --green-border: #639922;
+    --red: #501313;
+    --red-light: #FCEBEB;
+    --red-border: #A32D2D;
+    --radius: 10px;
+    --radius-sm: 6px;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    line-height: 1.6;
+  }
+
+  header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 1rem 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .logo {
+    width: 36px; height: 36px;
+    background: var(--blue);
+    border-radius: var(--radius-sm);
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  .logo svg { width: 20px; height: 20px; fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; }
+
+  .header-text h1 { font-size: 15px; font-weight: 600; color: var(--text); }
+  .header-text p { font-size: 12px; color: var(--text-muted); }
+
+  main { max-width: 720px; margin: 0 auto; padding: 2rem 1rem; }
+
+  .screen { display: none; }
+  .screen.active { display: block; }
+
+  /* Home screen */
+  .home-intro { margin-bottom: 1.75rem; }
+  .home-intro h2 { font-size: 22px; font-weight: 600; margin-bottom: 6px; }
+  .home-intro p { font-size: 15px; color: var(--text-muted); }
+
+  .section-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 12px;
+  }
+
+  .section-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.25rem 1rem;
+    cursor: pointer;
+    text-align: center;
+    transition: border-color 0.15s, box-shadow 0.15s, transform 0.1s;
+    text-decoration: none;
+    color: var(--text);
+    display: block;
+  }
+
+  .section-card:hover {
+    border-color: var(--blue);
+    box-shadow: 0 0 0 3px rgba(24,95,165,0.08);
+    transform: translateY(-1px);
+  }
+
+  .section-card .icon {
+    font-size: 28px;
+    margin-bottom: 8px;
+    display: block;
+  }
+
+  .section-card .label { font-size: 14px; font-weight: 500; display: block; margin-bottom: 4px; }
+  .section-card .count { font-size: 12px; color: var(--text-muted); }
+
+  /* Quiz screen */
+  .quiz-nav {
+    display: flex; align-items: center; gap: 10px;
+    margin-bottom: 1.25rem;
+  }
+
+  .back-btn {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 6px 12px;
+    font-size: 13px;
+    cursor: pointer;
+    color: var(--text-muted);
+    display: flex; align-items: center; gap: 5px;
+    transition: background 0.12s;
+  }
+  .back-btn:hover { background: var(--bg); color: var(--text); }
+
+  .quiz-section-tag {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-muted);
+  }
+
+  .quiz-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.75rem;
+  }
+
+  .quiz-meta {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 1rem;
+  }
+
+  .quiz-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--text-hint);
+  }
+
+  .quiz-counter { font-size: 13px; color: var(--text-muted); }
+
+  .progress-track {
+    height: 4px;
+    background: var(--bg);
+    border-radius: 2px;
+    margin-bottom: 1.5rem;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: var(--blue);
+    border-radius: 2px;
+    transition: width 0.35s ease;
+  }
+
+  .question-text {
+    font-size: 17px;
+    font-weight: 500;
+    line-height: 1.5;
+    margin-bottom: 1.25rem;
+    color: var(--text);
+  }
+
+  .options { display: flex; flex-direction: column; gap: 8px; margin-bottom: 1.25rem; }
+
+  .option-btn {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 13px 16px;
+    text-align: left;
+    font-size: 14px;
+    color: var(--text);
+    cursor: pointer;
+    transition: background 0.12s, border-color 0.12s;
+    width: 100%;
+    line-height: 1.4;
+  }
+
+  .option-btn:hover:not(:disabled) {
+    background: var(--bg);
+    border-color: var(--border-strong);
+  }
+
+  .option-btn.correct {
+    background: var(--green-light);
+    border-color: var(--green-border);
+    color: var(--green);
+    font-weight: 500;
+  }
+
+  .option-btn.wrong {
+    background: var(--red-light);
+    border-color: var(--red-border);
+    color: var(--red);
+  }
+
+  .option-btn:disabled { cursor: default; }
+
+  .feedback {
+    font-size: 14px;
+    line-height: 1.55;
+    padding: 12px 15px;
+    border-radius: var(--radius-sm);
+    margin-bottom: 1.25rem;
+    display: none;
+  }
+
+  .feedback.correct { background: var(--green-light); color: var(--green); border-left: 3px solid var(--green-border); }
+  .feedback.wrong { background: var(--red-light); color: var(--red); border-left: 3px solid var(--red-border); }
+  .feedback strong { font-weight: 600; }
+
+  .quiz-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .score-badge {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-muted);
+    display: none;
+  }
+
+  .next-btn {
+    background: var(--blue);
+    color: #fff;
+    border: none;
+    border-radius: var(--radius-sm);
+    padding: 10px 20px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    margin-left: auto;
+    display: none;
+    transition: background 0.12s;
+  }
+
+  .next-btn:hover { background: var(--blue-dark); }
+
+  /* Results screen */
+  .results-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 2.5rem 2rem;
+    text-align: center;
+  }
+
+  .results-score {
+    font-size: 56px;
+    font-weight: 700;
+    color: var(--blue);
+    line-height: 1;
+    margin-bottom: 6px;
+  }
+
+  .results-fraction { font-size: 18px; color: var(--text-muted); margin-bottom: 4px; }
+  .results-section { font-size: 14px; color: var(--text-hint); margin-bottom: 1.5rem; }
+  .results-msg { font-size: 15px; color: var(--text); margin-bottom: 1.75rem; max-width: 380px; margin-left: auto; margin-right: auto; }
+
+  .results-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+
+  .btn-primary {
+    background: var(--blue);
+    color: #fff;
+    border: none;
+    border-radius: var(--radius-sm);
+    padding: 10px 22px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.12s;
+  }
+  .btn-primary:hover { background: var(--blue-dark); }
+
+  .btn-secondary {
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    padding: 10px 22px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.12s;
+  }
+  .btn-secondary:hover { background: var(--bg); }
+
+  .streak-bar {
+    display: flex;
+    gap: 5px;
+    justify-content: center;
+    margin-bottom: 1.5rem;
+    flex-wrap: wrap;
+  }
+
+  .streak-dot {
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px;
+  }
+
+  .streak-dot.correct { background: var(--green-light); color: var(--green); }
+  .streak-dot.wrong { background: var(--red-light); color: var(--red); }
+
+  @media (max-width: 480px) {
+    .section-grid { grid-template-columns: repeat(2, 1fr); }
+    .quiz-card { padding: 1.25rem; }
+    .results-card { padding: 1.75rem 1.25rem; }
+    .results-score { font-size: 44px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+  </div>
+  <div class="header-text">
+    <h1>Tech Ops Apprenticeship Quiz</h1>
+    <p>Olympus Pines — Training Program</p>
+  </div>
+</header>
+
+<main>
+
+  <!-- Home Screen -->
+  <div class="screen active" id="screen-home">
+    <div class="home-intro">
+      <h2>Select a section</h2>
+      <p>Each quiz covers key concepts from the Tech Ops training manual.</p>
+    </div>
+    <div class="section-grid" id="section-grid"></div>
+  </div>
+
+  <!-- Quiz Screen -->
+  <div class="screen" id="screen-quiz">
+    <div class="quiz-nav">
+      <button class="back-btn" onclick="goHome()">
+        &#8592; Sections
+      </button>
+      <span class="quiz-section-tag" id="quiz-section-tag"></span>
+    </div>
+    <div class="quiz-card">
+      <div class="quiz-meta">
+        <span class="quiz-label" id="quiz-label"></span>
+        <span class="quiz-counter" id="quiz-counter"></span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="progress-fill"></div>
+      </div>
+      <div class="question-text" id="question-text"></div>
+      <div class="options" id="options"></div>
+      <div class="feedback" id="feedback"></div>
+      <div class="quiz-footer">
+        <span class="score-badge" id="score-badge"></span>
+        <button class="next-btn" id="next-btn" onclick="nextQ()">Next question</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Results Screen -->
+  <div class="screen" id="screen-results">
+    <div class="quiz-nav">
+      <button class="back-btn" onclick="goHome()">&#8592; Sections</button>
+    </div>
+    <div class="results-card">
+      <div class="results-score" id="results-score"></div>
+      <div class="results-fraction" id="results-fraction"></div>
+      <div class="results-section" id="results-section"></div>
+      <div class="streak-bar" id="streak-bar"></div>
+      <div class="results-msg" id="results-msg"></div>
+      <div class="results-actions">
+        <button class="btn-primary" onclick="retake()">Retake quiz</button>
+        <button class="btn-secondary" onclick="goHome()">Choose another section</button>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<script>
+const sections = [
+  { id: 'safety', label: 'Safety', icon: '🛡️', questions: [
+    { q: "What does LOTO stand for?", opts: ["Lockout Tagout","Load Off Turn Off","Line Output Transfer Operation","Lock Out Transfer On"], ans: 0, exp: "LOTO stands for Lockout Tagout — a safety procedure that ensures dangerous equipment is off and can't be restarted until maintenance is complete." },
+    { q: "Who is allowed to remove a lockout lock from a piece of equipment?", opts: ["Any supervisor on duty","The safety manager","Only the person who locked it out","Any team member present"], ans: 2, exp: "The lock can only be removed by the person that locked it out, to ensure accountability and prevent accidental re-energization." },
+    { q: "Which of the following is an example of stored (potential) energy in the car wash?", opts: ["A running conveyor belt","A pressurized air line","An active pump motor","A lit indicator light"], ans: 1, exp: "A pressurized air line stores potential energy. Other examples include springs, air cylinders, and air compressor tanks." },
+    { q: "What information is required on a LOTO tag?", opts: ["Equipment model number","Your name and phone number","Date of last service","Supervisor approval signature"], ans: 1, exp: "Once equipment is locked and tagged out, you are required to label the tag with your name and phone number so anyone can identify and contact you." },
+    { q: "PPE stands for:", opts: ["Personal Power Equipment","Protective Procedure Equipment","Personal Protective Equipment","Preventive Protection Essentials"], ans: 2, exp: "PPE stands for Personal Protective Equipment — clothing or gear that protects people from hazards like chemicals, electricity, and physical contact." },
+    { q: "What is the first step in the LOTO procedure?", opts: ["Apply LOTO devices","Shut down the equipment","Prepare for the shutdown","Notify affected employees"], ans: 2, exp: "The first LOTO step is to prepare for the shutdown — being trained and aware of hazardous energy sources and how to control them." },
+    { q: "What type of energy is released when a compressed air cylinder extends?", opts: ["Thermal energy","Kinetic energy","Electrical energy","Chemical energy"], ans: 1, exp: "Kinetic energy is the motion that happens once stored/potential energy is released — such as when a compressed air cylinder extends." }
+  ]},
+  { id: 'electrical', label: 'Electrical', icon: '⚡', questions: [
+    { q: "What is voltage?", opts: ["The rate of electron flow","The resistance in a circuit","The force that makes electrons flow (potential difference)","The amount of heat generated"], ans: 2, exp: "Voltage is the force that makes electrons flow — it's a difference in potential energy between two points in a circuit." },
+    { q: "What happens when a breaker trips?", opts: ["It blows a fuse","It opens contacts to stop voltage from passing through","It shorts the circuit","It redirects power to another circuit"], ans: 1, exp: "When a breaker trips, it opens the contacts, not allowing voltage to pass through — protecting equipment from excessive amperage." },
+    { q: "What color is the ground wire on a 120V circuit?", opts: ["White","Black","Red","Green"], ans: 3, exp: "On a 120V circuit: Black = Hot, White = Neutral, Green = Ground." },
+    { q: "What voltage is typically used on electric motors in the tunnel?", opts: ["24VAC","120V","240V Single Phase","480V 3 Phase"], ans: 3, exp: "Most motors in the wash are 3 Phase motors that run off 480V." },
+    { q: "What does a Normally Open (NO) contact do in its normal (unactivated) state?", opts: ["Allows current to flow","Does not allow current to flow","Blows a fuse","Trips the breaker"], ans: 1, exp: "A Normally Open contact does NOT allow current flow in its normal (unactivated) state." },
+    { q: "What does VFD stand for and what does it control?", opts: ["Voltage Flow Device — controls breakers","Variable Frequency Drive — controls motor speed/voltage","Verified Fault Detector — monitors faults","Variable Fuse Driver — protects circuits"], ans: 1, exp: "VFD stands for Variable Frequency Drive — a motor controller that varies frequency and voltage to control motor speed and ramp up/down." },
+    { q: "When ohming a motor winding, what does continuity between T1 and Ground indicate?", opts: ["The motor is healthy","Normal resistance reading","A direct short to ground — motor needs replacement","The winding resistance is within tolerance"], ans: 2, exp: "Any continuity between a terminal (T1, T2, or T3) and ground indicates a direct short to ground, and the motor must be replaced." },
+    { q: "What is the preferred voltmeter at Olympus Pines?", opts: ["Klein MM400","Fluke T-1000","Greenlee DM-45","Milwaukee 2217-20"], ans: 1, exp: "The preferred voltmeter at Olympus Pines is the Fluke T-1000." },
+    { q: "What is the difference between a relay and a contactor?", opts: ["Relays handle higher amperage than contactors","Contactors handle higher amperage, primarily for motors","They are identical in function","Contactors only work on DC circuits"], ans: 1, exp: "Contactors are designed to handle higher amperage than relays and are primarily used on motors. Relays handle lower-amperage control circuits." }
+  ]},
+  { id: 'plumbing', label: 'Plumbing', icon: '🔧', questions: [
+    { q: "Which PVC schedule is preferred at Olympus Pines due to its thicker wall and better pressure rating?", opts: ["SCH 10","SCH 40","SCH 80","SCH 120"], ans: 2, exp: "SCH 80 is the preferred plumbing method due to its thicker wall, better pressure rating, and durability in the harsh wash environment." },
+    { q: "What copper tubing type is preferred in the wash due to its durability?", opts: ["Type M","Type L","Type K","Type X"], ans: 2, exp: "Type K copper is preferred due to its durability — it has the thickest wall of the three grades (M, L, K)." },
+    { q: "After applying PVC primer, how long should you wait before applying cement?", opts: ["30 seconds","1 minute","10 seconds","5 seconds"], ans: 2, exp: "Allow 10 seconds to cure after applying primer before applying cement." },
+    { q: "What is the advantage of Propress over soldering for copper pipe?", opts: ["Propress creates a stronger bond","Propress can be installed when water is present in the pipe","Propress uses no tools","Propress works on PVC too"], ans: 1, exp: "Unlike soldering, Propress fittings can be installed when water is present in the pipe, allowing for a quicker and cleaner install." },
+    { q: "What mineral ions are responsible for making water hard?", opts: ["Sodium and Potassium","Iron and Zinc","Calcium and Magnesium","Chlorine and Fluoride"], ans: 2, exp: "Calcium and Magnesium are responsible for making water hard. The resin beads in water softeners attract and trap these positive ions." },
+    { q: "What is the target PPM for spot-free RO water?", opts: ["100-200 PPM","50-100 PPM","0-20 PPM","200-400 PPM"], ans: 2, exp: "The goal is 0-20 PPM for spot-free RO water. City water typically comes in at 200-400 PPM." },
+    { q: "What does the reclaim foot valve prevent?", opts: ["Chemical from entering the reclaim tank","Water from draining out of the primed line when the pump is off","Debris from clogging the cyclones","Air from entering the pump"], ans: 1, exp: "The foot valve prevents water from draining out of the line when primed, ensuring the reclaim pump can create enough suction to draw water." },
+    { q: "Why should unions be installed on equipment like pumps and boilers?", opts: ["To increase water pressure","To reduce chemical usage","To allow easy removal for service or replacement","To prevent backflow"], ans: 2, exp: "Unions allow you to remove equipment for repairs or service without cutting the pipe — they should be used on any equipment that needs serviced." }
+  ]},
+  { id: 'mechanical', label: 'Mechanical', icon: '⚙️', questions: [
+    { q: "How many pumps of grease does a bearing that moves 360 degrees require per week?", opts: ["1 pump","2 pumps","3 pumps","4 pumps"], ans: 1, exp: "Bearings that move 360 degrees take 2 pumps of grease once a week. Bearings that move 180 degrees take 1 pump per week." },
+    { q: "What is the purpose of the set screw on a bearing?", opts: ["To adjust bearing grease flow","To secure the inner race onto the shaft","To lock the outer race to the housing","To set the bearing pitch angle"], ans: 1, exp: "The bearing set screw allows the inner race to secure onto the shaft. If not properly set, the shaft can move freely inside the inner race and cause wear." },
+    { q: "What style of bearing is used when the shaft runs parallel to the mounting surface?", opts: ["Flange bearing","Taper lock bearing","Pillow block bearing","Thrust bearing"], ans: 2, exp: "Pillow Block Bearings are used when the shaft is parallel to the mounting surface — found on wrap main arms and conveyor drive sprockets." },
+    { q: "When installing a bearing, what should be applied to the shaft, inner race, and set screws?", opts: ["WD-40","Standard grease","Marine Grade Anti Seize","Loctite threadlocker"], ans: 2, exp: "Marine Grade Anti Seize should be applied to the shaft, inner race of the bearing, and to the set screws and hardware during installation." },
+    { q: "What torque should taper lock bushing bolts be torqued to?", opts: ["10 ft lbs","15 ft lbs","20 ft lbs","30 ft lbs"], ans: 2, exp: "Taper lock bolts should be equally and evenly torqued down to 20 ft pounds." },
+    { q: "What does bearing pitch control?", opts: ["The rotation speed of the brush","The inward pressure the brush applies to a car","The grease interval for the bearing","The angle of the blower nozzle"], ans: 1, exp: "Pitching a bearing controls the inward pressure that the brush will apply to a car by allowing gravity to have more or less impact depending on the pitch angle." },
+    { q: "What type of welding uses a continuously fed filler wire electrode shielded by inert gas?", opts: ["TIG Welding","Arc (Stick) Welding","Flux Cored Welding","MIG Welding"], ans: 3, exp: "MIG (Metal Inert Gas) Welding uses a continuously fed filler wire electrode, melting both the wire and workpiece, shielded by inert gas to protect the weld pool." }
+  ]},
+  { id: 'pneumatics', label: 'Pneumatics', icon: '💨', questions: [
+    { q: "What type of air compressor uses two meshing screws to compress air?", opts: ["Reciprocating compressor","Rotary (screw) compressor","Diaphragm compressor","Centrifugal compressor"], ans: 1, exp: "Rotary (screw) compressors use two screws to compress air. They are designed to run constantly, controlled by a shuttle valve (loaded/unloaded)." },
+    { q: "What is the purpose of a compressor pop-off (safety) valve?", opts: ["To release air when pressure exceeds a set limit","To drain moisture from the tank","To regulate oil temperature","To control motor start/stop"], ans: 0, exp: "Pop-off valves release air pressure when it exceeds a certain amount, acting as a safety if the pressure switch fails and the compressor over-pressurizes." },
+    { q: "How often should an auto drain valve release air, and for how long?", opts: ["Every 5 minutes for 15 seconds","Every 15 minutes for 5 seconds","Every 30 minutes for 10 seconds","Every 60 minutes for 5 seconds"], ans: 1, exp: "Auto drain valves should release air for 5 seconds every 15 minutes, though timing may need adjustment depending on conditions." },
+    { q: "What is the stroke of an air cylinder?", opts: ["The internal diameter of the cylinder barrel","The length that the piston/rod travels","The mounting style of the cylinder","The maximum PSI rating"], ans: 1, exp: "The stroke is the length that the piston/rod travels. Bore is the internal diameter, and mounting style is how the cylinder is attached." },
+    { q: "What minimum air pressure should be supplied to Hydraflex solenoids?", opts: ["40 PSI","60 PSI","85 PSI","120 PSI"], ans: 2, exp: "Hydraflex solenoids should be supplied with a minimum of 85 PSI." },
+    { q: "What type of air dryer cools compressed air to condense and drain moisture?", opts: ["Desiccant dryer","Membrane dryer","Refrigerant dryer","Deliquescent dryer"], ans: 2, exp: "A refrigerant dryer uses a refrigeration system to cool the compressed air to about 38°F, causing moisture to condense into liquid water that is then drained away." },
+    { q: "What is the air pressure range used throughout the car wash?", opts: ["0-60 PSI","5-120 PSI","20-200 PSI","10-80 PSI"], ans: 1, exp: "Air pressures in the car wash range from 5 PSI to 120 PSI depending on the application." }
+  ]},
+  { id: 'hydraulics', label: 'Hydraulics', icon: '🛢️', questions: [
+    { q: "What type of hydraulic pump is used in Olympus Pines washes?", opts: ["Piston pump","Vane pump","External gear pump","Centrifugal pump"], ans: 2, exp: "An External Gear pump is used — two gears mesh together in a close-fitting housing, carrying fluid from the inlet side to the outlet around the gears." },
+    { q: "What is the purpose of the bypass valve on a flow control?", opts: ["To filter hydraulic oil","To control brush spin direction","To create an alternative path to regulate hydraulic pressure and prevent vehicle damage","To cool the hydraulic oil"], ans: 2, exp: "The bypass valve creates an alternative path for fluid to regulate pressure. It should be set to allow the brush to stall if caught on a vehicle or trailer hitch." },
+    { q: "JIC fittings use what degree flare angle?", opts: ["45 degrees","37 degrees","30 degrees","60 degrees"], ans: 1, exp: "JIC fittings feature a 37-degree flare angle on both ends. When tightened, the flares compress against each other to create an airtight seal." },
+    { q: "Do JIC fittings require Teflon tape?", opts: ["Yes, always","Yes, only on high-pressure lines","No — the flare creates the seal","Only on the male side"], ans: 2, exp: "JIC fittings do NOT need Teflon tape. The 37-degree flare creates an airtight seal when the two flares compress against each other." },
+    { q: "What type of hydraulic motor is used to spin brushes in the wash?", opts: ["Piston motor","Vane motor","Gear motor","Geroler motor"], ans: 3, exp: "A Geroler motor style is used. Oil enters the rotor assembly, passes through pressure zones from high to low, and forces the rotor to turn, converting fluid power into rotary power." },
+    { q: "What is the hydraulic power pack responsible for?", opts: ["Filtering water for the RO unit","Pressurizing hydraulic oil and delivering it to hydraulic motors","Controlling chemical injection ratios","Supplying compressed air to brush solenoids"], ans: 1, exp: "The hydraulic power pack pressurizes hydraulic oil and delivers it to the hydraulic motors throughout the wash. It also houses the motor, pump, flow controls, tank, and filter." }
+  ]},
+  { id: 'hvac', label: 'HVAC', icon: '🔥', questions: [
+    { q: "What is the purpose of the flame sensor on a heater?", opts: ["To regulate gas pressure","To ignite the gas","To tell the controller the ignitor has lit the gas and cut gas if it's not lit","To monitor the blower motor speed"], ans: 2, exp: "The flame sensor tells the controller that the ignitor has lit the gas. Without it, the unit wouldn't know to cut the gas off if it's not lit — it's a common point of failure." },
+    { q: "What does the high limit switch monitor and what does it do when triggered?", opts: ["It monitors gas pressure and shuts off the gas valve","It monitors excess heat buildup and opens the circuit removing control power","It monitors blower speed and increases airflow","It monitors the flame sensor output"], ans: 1, exp: "The High Limit Switch monitors excess heat buildup in the unit. If too much heat is detected, it opens the circuit to remove control power — protecting against blower motor failures." },
+    { q: "What is 'back drafting' in a heater?", opts: ["When the ignitor fails to spark","When exhaust fumes are reintroduced back into the system","When the gas solenoid sticks open","When the high limit switch trips repeatedly"], ans: 1, exp: "Back drafting occurs when exhaust fumes are reintroduced back into the system due to insufficient airflow. The pressure/vacuum switch is designed to prevent this." },
+    { q: "What does the pressure/vacuum switch verify in a heater?", opts: ["That gas pressure is within range","That the ignitor is functioning","That there is proper airflow to exhaust fumes out of the heat exchanger","That the flame sensor is detecting flame"], ans: 2, exp: "The pressure/vacuum switch verifies correct airflow throughout the unit to exhaust fumes out of the heat exchanger, and prevents cycling if there is a mechanical failure." },
+    { q: "What is the blower motor's role in a heater?", opts: ["It exhausts combustion gases outside the building","It ignites the gas burner","It circulates heated air throughout the tunnel or room over the heat exchanger","It regulates gas pressure to the burner"], ans: 2, exp: "The blower motor circulates heated air throughout the tunnel or room by passing the air over the heat exchanger." }
+  ]},
+  { id: 'wash', label: 'Wash Mechanics', icon: '🚗', questions: [
+    { q: "At what RPM should Wrap Around Brushes spin?", opts: ["45-55 RPM","65-75 RPM","80-85 RPM","90-100 RPM"], ans: 1, exp: "Wrap Around Brushes spin with the car at 65-75 RPM, giving them momentum to wrap around the back of the vehicle." },
+    { q: "What is the Olympus Pines dryness standard for vehicles exiting the wash?", opts: ["75% dry","80% dry","90% dry","100% dry"], ans: 2, exp: "The Olympus Pines standard is that cars are 90% dry coming out of the blower room." },
+    { q: "What does the Hydraflex Booster Pump pressurize water to?", opts: ["60 PSI","120 PSI","200 PSI","400 PSI"], ans: 2, exp: "The Booster Pump pressurizes hot water from the boiler to 200 PSI to be delivered to the Hydraflex system for proper chemical mixing and delivery." },
+    { q: "At what RPM do Rocker brushes operate?", opts: ["45-55 RPM","65-75 RPM","80-85 RPM","90-100 RPM"], ans: 2, exp: "Rocker brushes spin with the car at 80-85 RPM and are designed to clean the rocker panels with consistent pressure." },
+    { q: "What should the retract pressure and wash pressure be for tire shine brushes?", opts: ["Retract: 60 PSI, Wash: 20-30 PSI","Retract: 40 PSI, Wash: 8-15 PSI","Retract: 80 PSI, Wash: 30-40 PSI","Retract: 20 PSI, Wash: 5-10 PSI"], ans: 1, exp: "Tire brushes should have a retract pressure of 40 PSI and a wash pressure of 8-15 PSI. Too much wash pressure causes the brush to sling tire shine and wear prematurely." },
+    { q: "What is the purpose of the air gate on a blower?", opts: ["To increase blower motor speed","To stop air from blowing into truck beds and help with energy consumption","To redirect air to the hydraulic system","To cool the blower motor bearing"], ans: 1, exp: "Air gates stop air from blowing into truck beds and also reduce energy consumption by letting the impeller spin freely without air resistance." },
+    { q: "What is the Venturi in a Hydraflex injector responsible for?", opts: ["Pressurizing the water supply","Creating suction to pull chemical through and mix it with water","Filtering debris from the water","Controlling the air supply to foamers"], ans: 1, exp: "When pressurized water passes through the injector, a Venturi effect creates suction that pulls chemical through the injector tip, mixing chemical with water." }
+  ]}
+];
+
+let currentSection = null;
+let currentQ = 0;
+let score = 0;
+let answered = false;
+let answeredLog = [];
+
+function show(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + id).classList.add('active');
+}
+
+function buildHome() {
+  const grid = document.getElementById('section-grid');
+  grid.innerHTML = sections.map(s => `
+    <button class="section-card" onclick="startSection('${s.id}')">
+      <span class="icon">${s.icon}</span>
+      <span class="label">${s.label}</span>
+      <span class="count">${s.questions.length} questions</span>
+    </button>
+  `).join('');
+}
+
+function goHome() {
+  currentSection = null;
+  show('home');
+}
+
+function startSection(id) {
+  currentSection = id;
+  currentQ = 0;
+  score = 0;
+  answered = false;
+  answeredLog = [];
+  renderQuestion();
+  show('quiz');
+}
+
+function retake() {
+  startSection(currentSection);
+  show('quiz');
+}
+
+function renderQuestion() {
+  const sec = sections.find(s => s.id === currentSection);
+  const q = sec.questions[currentQ];
+  const total = sec.questions.length;
+  const pct = ((currentQ + 1) / total * 100).toFixed(0);
+
+  document.getElementById('quiz-section-tag').textContent = sec.label;
+  document.getElementById('quiz-label').textContent = sec.label + ' — ' + sec.icon;
+  document.getElementById('quiz-counter').textContent = 'Question ' + (currentQ + 1) + ' of ' + total;
+  document.getElementById('progress-fill').style.width = pct + '%';
+  document.getElementById('question-text').textContent = q.q;
+  document.getElementById('feedback').style.display = 'none';
+  document.getElementById('feedback').className = 'feedback';
+  document.getElementById('score-badge').style.display = 'none';
+  document.getElementById('next-btn').style.display = 'none';
+  document.getElementById('next-btn').textContent = currentQ < total - 1 ? 'Next question' : 'See results';
+
+  const opts = document.getElementById('options');
+  opts.innerHTML = q.opts.map((o, i) => `
+    <button class="option-btn" id="opt${i}" onclick="selectAnswer(${i})">${o}</button>
+  `).join('');
+
+  answered = false;
+}
+
+function selectAnswer(i) {
+  if (answered) return;
+  answered = true;
+
+  const sec = sections.find(s => s.id === currentSection);
+  const q = sec.questions[currentQ];
+  const correct = i === q.ans;
+  if (correct) score++;
+  answeredLog.push(correct);
+
+  q.opts.forEach((_, idx) => {
+    const btn = document.getElementById('opt' + idx);
+    btn.disabled = true;
+    if (idx === q.ans) btn.classList.add('correct');
+    else if (idx === i && !correct) btn.classList.add('wrong');
+  });
+
+  const fb = document.getElementById('feedback');
+  fb.className = 'feedback ' + (correct ? 'correct' : 'wrong');
+  fb.innerHTML = '<strong>' + (correct ? 'Correct!' : 'Incorrect.') + '</strong> ' + q.exp;
+  fb.style.display = 'block';
+
+  document.getElementById('score-badge').textContent = 'Score: ' + score + '/' + (currentQ + 1);
+  document.getElementById('score-badge').style.display = 'block';
+  document.getElementById('next-btn').style.display = 'block';
+}
+
+function nextQ() {
+  const sec = sections.find(s => s.id === currentSection);
+  if (currentQ < sec.questions.length - 1) {
+    currentQ++;
+    renderQuestion();
+  } else {
+    showResults();
+  }
+}
+
+function showResults() {
+  const sec = sections.find(s => s.id === currentSection);
+  const total = sec.questions.length;
+  const pct = Math.round(score / total * 100);
+  let msg = pct >= 90
+    ? "Excellent work — you've mastered this section!"
+    : pct >= 70
+    ? "Good job! Review the questions you missed and try again."
+    : "Keep studying — review this section in the training manual and retake the quiz.";
+
+  document.getElementById('results-score').textContent = pct + '%';
+  document.getElementById('results-fraction').textContent = score + ' out of ' + total + ' correct';
+  document.getElementById('results-section').textContent = sec.label + ' Quiz';
+  document.getElementById('results-msg').textContent = msg;
+
+  const bar = document.getElementById('streak-bar');
+  bar.innerHTML = answeredLog.map((c, i) =>
+    '<div class="streak-dot ' + (c ? 'correct' : 'wrong') + '" title="Q' + (i+1) + '">' + (c ? '✓' : '✗') + '</div>'
+  ).join('');
+
+  show('results');
+}
+
+buildHome();
+</script>
+</body>
+</html>
